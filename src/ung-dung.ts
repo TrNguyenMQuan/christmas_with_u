@@ -2,7 +2,7 @@
  * Trạng thái đang chạy của ứng dụng và các sự kiện. Giao diện không gọi lẫn nhau:
  * mỗi phần nghe sự kiện rồi tự cập nhật.
  */
-import { catLaiAnh } from './anh';
+import { catLaiAnh, oTrong } from './anh';
 import { CAC_BUOC } from './cac-buoc';
 import type { KhoAnh } from './assets';
 import type { Camera } from './camera';
@@ -67,6 +67,7 @@ export class UngDung {
     this.lichSu.chup(this.s);
     fn();
     if (JSON.stringify(phanCanLuu(this.s)) === truoc) this.lichSu.boCuoi();
+    this.tatCameraKhiDu();
     this.phat('dongBo');
     this.ve();
   }
@@ -76,8 +77,14 @@ export class UngDung {
     this.chon = -1;
     // Ảnh đã cắt không nằm trong lịch sử: tính lại từ ảnh gốc theo bố cục vừa khôi phục
     catLaiAnh(this.s);
+    this.tatCameraKhiDu();
     this.phat('dongBo');
     this.ve();
+  }
+
+  /** Đổi bố cục làm đủ ô thì camera không còn việc gì: tắt */
+  private tatCameraKhiDu(): void {
+    if (this.camera.luong && oTrong(this.s) < 0) this.camera.dong();
   }
 
   /** Gọi sau khi thêm hoặc bớt ảnh gốc */
