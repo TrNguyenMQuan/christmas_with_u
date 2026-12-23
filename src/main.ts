@@ -14,7 +14,7 @@ import { ganBuocLoiChuc } from './ui/buoc-loi-chuc';
 import { ganBuocTamThiep } from './ui/buoc-tam-thiep';
 import { ganDieuHuong } from './ui/dieu-huong';
 import { $ } from './ui/dom';
-import { choTai, nhacAppChat } from './ui/man-cho';
+import { anManCho, choTai, nhacAppChat } from './ui/man-cho';
 import { ganSanKhau } from './ui/san-khau';
 import { ganThanhCongCu } from './ui/thanh-cong-cu';
 import { UngDung } from './ung-dung';
@@ -97,6 +97,7 @@ async function khoiDong(): Promise<void> {
   const luu = new NguoiLuu(() => ({ s: app.s, buoc: app.buoc, phienBanAnh: app.phienBanAnh }));
   app.phat('dongBo');
   app.chuyenBuoc(nhap && CAC_BUOC[nhap.buoc] ? nhap.buoc : 0);
+  anManCho();
 
   // Đăng ký sau lần vẽ đầu, để mở trang không tự ghi đè gì
   app.khi('ve', () => luu.henLuu());

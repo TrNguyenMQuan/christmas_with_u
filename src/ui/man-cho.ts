@@ -2,15 +2,13 @@
 import { appChat } from '../trinh-duyet';
 import { $ } from './dom';
 
-/** Chạy `tai`; lỗi thì hiện nút thử lại và chờ người dùng bấm. Xong thì ẩn màn chờ */
+/** Chạy `tai`; lỗi thì hiện nút thử lại và chờ người dùng bấm. Màn chờ vẫn che cho đến khi gọi anManCho */
 export async function choTai(tai: () => Promise<void>): Promise<void> {
-  const man = $('cho');
   const chu = $('cho-chu');
   const nut = $<HTMLButtonElement>('cho-lai');
   for (;;) {
     try {
       await tai();
-      man.hidden = true;
       return;
     } catch (e) {
       console.error(e);
@@ -22,6 +20,9 @@ export async function choTai(tai: () => Promise<void>): Promise<void> {
     }
   }
 }
+
+/** Gọi khi mọi nút và ô nhập đã sẵn sàng, để không có gì người dùng gõ bị ghi đè */
+export const anManCho = () => ($('cho').hidden = true);
 
 export function nhacAppChat(): void {
   const ten = appChat(navigator.userAgent);
