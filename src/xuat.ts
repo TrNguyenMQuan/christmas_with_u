@@ -1,4 +1,5 @@
 /** Thiệp SVG thành PNG, rồi tải về hoặc chia sẻ. */
+import { boCanvas, napAnh } from './anh';
 import { ANH_XUAT, THIEP } from './du-lieu/bo-cuc';
 
 export const TEN_TEP = 'thiep-giang-sinh.png';
@@ -12,9 +13,7 @@ const cho = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function taoPng(svg: string): Promise<Blob> {
   const u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
   try {
-    const m = new Image();
-    m.src = u;
-    await m.decode();
+    const m = await napAnh(u);
     const c = document.createElement('canvas');
     c.width = ANH_XUAT.w;
     c.height = ANH_XUAT.h;
@@ -24,7 +23,9 @@ export async function taoPng(svg: string): Promise<Blob> {
     await cho(400);
     g.clearRect(0, 0, c.width, c.height);
     g.drawImage(m, 0, 0, c.width, c.height);
-    return await new Promise<Blob>((ok, loi) => c.toBlob((b) => (b ? ok(b) : loi(new Error('Không tạo được PNG'))), 'image/png'));
+    const png = await new Promise<Blob>((ok, loi) => c.toBlob((b) => (b ? ok(b) : loi(new Error('Không tạo được PNG'))), 'image/png'));
+    boCanvas(c);
+    return png;
   } finally {
     URL.revokeObjectURL(u);
   }

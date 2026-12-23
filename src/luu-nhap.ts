@@ -57,6 +57,7 @@ export class NguoiLuu {
   /** Tăng khi xóa nháp, để các lần ghi đã hẹn trước đó bị bỏ */
   private doi = 0;
   private anhDaLuu = 0;
+  private anhDaHen = 0;
   /** Các thao tác ghi chạy lần lượt, nên xóa không bị một lần ghi cũ đè lại */
   private hang: Promise<unknown> = Promise.resolve();
 
@@ -65,8 +66,12 @@ export class NguoiLuu {
   /** Chữ và vị trí thì gộp lại ghi sau; ảnh vừa đổi thì ghi ngay, kẻo tải lại là mất */
   henLuu(): void {
     clearTimeout(this.hen);
-    if (this.lay().phienBanAnh !== this.anhDaLuu) this.luuNgay();
-    else this.hen = setTimeout(() => this.luuNgay(), TRE);
+    const anh = this.lay().phienBanAnh;
+    // So với lần đã hẹn (không phải lần ghi được), để trình duyệt chặn lưu cũng không nén ảnh liên tục
+    if (anh !== this.anhDaHen) {
+      this.anhDaHen = anh;
+      this.luuNgay();
+    } else this.hen = setTimeout(() => this.luuNgay(), TRE);
   }
 
   luuNgay(): void {

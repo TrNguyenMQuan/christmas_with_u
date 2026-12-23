@@ -33,7 +33,10 @@ export function ganThanhCongCu(app: UngDung): void {
     // Dựng lại thì giữ tiêu điểm bàn phím ở đúng nút cũ
     const cu = khung.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset : null;
     khung.innerHTML = dangHien = moi;
-    if (cu) khung.querySelector<HTMLElement>(cu.a ? `[data-a="${cu.a}"]` : `[data-c="${cu.c}"]`)?.focus();
+    if (!cu) return;
+    const lai = khung.querySelector<HTMLElement>(cu.a ? `[data-a="${cu.a}"]` : `[data-c="${cu.c}"]`);
+    // Nút không còn (vừa xóa món): đưa tiêu điểm về sân khấu
+    (lai ?? document.getElementById('sv'))?.focus({ preventScroll: true });
   });
 
   khung.addEventListener('click', (e) => {

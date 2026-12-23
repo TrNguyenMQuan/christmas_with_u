@@ -6,6 +6,23 @@ import type { State } from './state';
 export const CANH_DAI_TOI_DA = 1280;
 const RONG_CAT = 720;
 
+/** Chờ ảnh tải xong. Safari đôi khi từ chối decode() dù ảnh vẫn vẽ được, nên lấy onload làm chuẩn */
+export async function napAnh(url: string): Promise<HTMLImageElement> {
+  const m = new Image();
+  await new Promise((ok, loi) => {
+    m.onload = ok;
+    m.onerror = () => loi(new Error('Không đọc được ảnh'));
+    m.src = url;
+  });
+  await m.decode().catch(() => {});
+  return m;
+}
+
+/** iOS giới hạn tổng bộ nhớ canvas và thu hồi chậm: trả ngay khi dùng xong */
+export function boCanvas(c: HTMLCanvasElement): void {
+  c.width = c.height = 0;
+}
+
 /** Thu nhỏ ngay khi nhận ảnh để điện thoại không hết bộ nhớ. `lat`: lật gương (camera trước) */
 export function thuNho(nguon: CanvasImageSource, w: number, h: number, lat: boolean): HTMLCanvasElement {
   const k = Math.min(1, CANH_DAI_TOI_DA / Math.max(w, h));
@@ -62,7 +79,9 @@ function cat(anh: HTMLCanvasElement, [, , a, b]: O, m: MaBoLoc): string {
     chinhMau(d.data, m);
     g.putImageData(d, 0, 0);
   }
-  return c.toDataURL('image/jpeg', 0.9);
+  const u = c.toDataURL('image/jpeg', 0.9);
+  boCanvas(c);
+  return u;
 }
 
 /** Tính lại s.ph từ s.raw theo bố cục và màu ảnh đang chọn */
@@ -78,9 +97,7 @@ export function oTrong(s: State): number {
 
 /** Image áp đúng chiều xoay EXIF và đọc được HEIC trên Safari */
 export async function docAnh(url: string): Promise<HTMLCanvasElement> {
-  const m = new Image();
-  m.src = url;
-  await m.decode();
+  const m = await napAnh(url);
   return thuNho(m, m.naturalWidth, m.naturalHeight, false);
 }
 

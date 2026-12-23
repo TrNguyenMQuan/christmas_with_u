@@ -100,7 +100,8 @@ export function ganTuongTac(app: UngDung, sv: SVGSVGElement, doc: (s: string) =>
   };
   sv.addEventListener('pointerup', nhac);
   sv.addEventListener('pointercancel', nhac);
-  sv.addEventListener('lostpointercapture', nhac);
+  // Phần tử con cũng phát sự kiện này khi nhường quyền giữ cho sân khấu: bỏ qua
+  sv.addEventListener('lostpointercapture', (e) => e.target === sv && nhac(e));
 
   sv.addEventListener('keydown', (e) => {
     if (!suaDuoc()) return;

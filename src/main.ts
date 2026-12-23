@@ -3,6 +3,7 @@ import './styles/fonts.css';
 import './styles/main.css';
 import { catLaiAnh, docAnh } from './anh';
 import { KHOA_HOA, KHOA_TRANG_TRI, KhoAnh } from './assets';
+import { CAC_BUOC } from './cac-buoc';
 import { Camera } from './camera';
 import { FONT_GIAO_DIEN, KIEU_CHU } from './du-lieu/tuy-chon';
 import { docNhap, NguoiLuu, type Nhap } from './luu-nhap';
@@ -95,7 +96,7 @@ async function khoiDong(): Promise<void> {
 
   const luu = new NguoiLuu(() => ({ s: app.s, buoc: app.buoc, phienBanAnh: app.phienBanAnh }));
   app.phat('dongBo');
-  app.chuyenBuoc(nhap?.buoc ?? 0);
+  app.chuyenBuoc(nhap && CAC_BUOC[nhap.buoc] ? nhap.buoc : 0);
 
   // Đăng ký sau lần vẽ đầu, để mở trang không tự ghi đè gì
   app.khi('ve', () => luu.henLuu());
@@ -116,5 +117,10 @@ async function khoiDong(): Promise<void> {
 
 khoiDong().catch((e) => {
   console.error(e);
+  $('cho').hidden = false;
   $('cho-chu').textContent = 'Có lỗi khi mở trang. Hãy tải lại, hoặc dùng Chrome hay Safari bản mới.';
+  const nut = $('cho-lai');
+  nut.textContent = 'Tải lại';
+  nut.hidden = false;
+  nut.addEventListener('click', () => location.reload());
 });

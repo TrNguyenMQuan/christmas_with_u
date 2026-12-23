@@ -81,11 +81,15 @@ export function ganBuocChupAnh(app: UngDung): void {
     if (!ds.length) return;
     loi.textContent = '';
     if (oTrong(app.s) < 0) xoaAnh();
+    const s = app.s;
     for (const f of ds) {
-      const i = oTrong(app.s);
-      if (i < 0) break;
       try {
-        app.s.raw[i] = await docTepAnh(f);
+        const anh = await docTepAnh(f);
+        // Đã sang thiệp của người khác trong lúc đang đọc: bỏ
+        if (s !== app.s) return;
+        const i = oTrong(s);
+        if (i < 0) break;
+        s.raw[i] = anh;
         app.anhDaDoi();
       } catch {
         loi.textContent = 'Không đọc được ảnh này, hãy thử ảnh JPG hoặc PNG.';

@@ -35,9 +35,11 @@ export function ganSanKhau(app: UngDung): void {
     }
   });
 
-  let hen = 0;
+  // Chiều cao đổi liên tục khi thanh địa chỉ trên điện thoại co giãn, CSS tự lo phần đó
+  let rongCu = innerWidth;
   addEventListener('resize', () => {
-    cancelAnimationFrame(hen);
-    hen = requestAnimationFrame(() => app.ve());
+    if (innerWidth === rongCu) return;
+    rongCu = innerWidth;
+    app.ve();
   });
 }

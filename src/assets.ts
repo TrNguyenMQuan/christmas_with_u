@@ -1,4 +1,5 @@
 /** Kho ảnh hoa và bánh: tải một lần rồi dùng bằng blob URL, nên mất mạng vẫn làm và lưu được thiệp. */
+import { boCanvas, napAnh } from './anh';
 import { CHU_CAI } from './du-lieu/bo-hoa';
 import { CAC_MA, TRANG_TRI } from './du-lieu/trang-tri';
 
@@ -42,12 +43,7 @@ export class KhoAnh {
     if (!r.ok) throw new Error(`Không tải được ${khoa}: ${r.status}`);
     const blob = await r.blob();
     const u = URL.createObjectURL(blob);
-    if (CAN_NHUOM.includes(khoa)) {
-      const m = new Image();
-      m.src = u;
-      await m.decode();
-      this.goc.set(khoa, m);
-    }
+    if (CAN_NHUOM.includes(khoa)) this.goc.set(khoa, await napAnh(u));
     this.url.set(khoa, u);
     this.blobTheoUrl.set(u, blob);
   }
@@ -75,6 +71,7 @@ export class KhoAnh {
     g.globalCompositeOperation = 'destination-in';
     g.drawImage(m, 0, 0);
     const u = c.toDataURL('image/png');
+    boCanvas(c);
     this.daNhuom.set(id, u);
     return u;
   }

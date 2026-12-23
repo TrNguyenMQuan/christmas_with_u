@@ -48,6 +48,7 @@ export function taoVeChu() {
       dong.forEach((l, i) => g.fillText(l, x, y.co * GIAN_DONG * (i + 0.6)));
 
       const anh: AnhChu = { u: c.toDataURL(), soDong, w, h };
+      c.width = c.height = 0; // trả bộ nhớ canvas ngay (iOS có giới hạn)
       if (nhoAnh.size > NHO_TOI_DA) nhoAnh.clear();
       nhoAnh.set(khoa, anh);
       return anh;

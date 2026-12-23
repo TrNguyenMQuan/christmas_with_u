@@ -443,3 +443,57 @@ test('chụm hai ngón phóng to ảnh trên thiệp', async ({ page, isMobile }
   expect(await tiLe()).toBeGreaterThan(truoc * 1.3);
   await expect(page.locator('[data-a=undo]')).toBeVisible();
 });
+
+test('kéo bằng một ngón trên màn hình cảm ứng, hết kéo thì món đứng yên', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'cần màn hình cảm ứng');
+  await moTrang(page);
+  await page.click(buoc(4));
+  const khoi = page.locator('#sv [data-i="2"]');
+  const truoc = (await khoi.boundingBox())!;
+  const x = truoc.x + truoc.width / 2;
+  const y = truoc.y + truoc.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  const cham = (type: 'touchStart' | 'touchMove' | 'touchEnd', dy: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: y - dy, id: 1 }] });
+  const cuon = await page.evaluate(() => scrollY);
+  await cham('touchStart', 0);
+  for (const dy of [15, 30, 45, 60]) await cham('touchMove', dy);
+  await cham('touchEnd', 0);
+  const sau = (await khoi.boundingBox())!;
+  expect(truoc.y - sau.y).toBeGreaterThan(40);
+  expect(await page.evaluate(() => scrollY)).toBe(cuon);
+  await expect(page.locator('[data-a=undo]')).toBeVisible();
+});
+
+test('rộng 360px không cuộn ngang ở cả 4 bước, kể cả khi đang chọn món', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await moTrang(page);
+  for (const n of [1, 2, 3, 4]) {
+    await page.click(buoc(n));
+    if (n === 4) {
+      await page.focus('#sv');
+      await page.keyboard.press('Enter');
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('nháp có số bước hỏng vẫn mở được trang', async ({ page }) => {
+  await moTrang(page);
+  await page.fill('#ten', 'Lan');
+  await page.waitForTimeout(800);
+  await page.evaluate(
+    () =>
+      new Promise<void>((ok) => {
+        const mo = indexedDB.open('thiep-nhap');
+        mo.onsuccess = () => {
+          const t = mo.result.transaction('nhap', 'readwrite');
+          t.objectStore('nhap').put({ v: 1, buoc: 99, s: { name: 'Lan' } }, 'trang-thai');
+          t.oncomplete = () => ok();
+        };
+      }),
+  );
+  await page.reload();
+  await expect(page.locator(buoc(1))).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(HOA)).toHaveCount(3);
+});
