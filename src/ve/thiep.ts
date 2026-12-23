@@ -2,12 +2,14 @@
 import { BO_CUC_ANH, KHUNG_HOA, THIEP } from '../du-lieu/bo-cuc';
 import type { Khoi, State } from '../state';
 import { veBoHoa } from './bo-hoa';
-import type { BoVe } from './bo-ve';
+import type { BoVe, YeuCauChu } from './bo-ve';
 import { bienDoi, lum } from './co-ban';
 import { veKhung } from './khung';
 import { vePhotobooth } from './photobooth';
 import { veMon } from './sticker';
 
+/** Các mức thu cỡ chữ thử lần lượt khi lời chúc quá cao */
+const MUC_THU = [1, 0.92, 0.84, 0.76, 0.68, 0.6];
 const KHE = 3;
 
 interface NoiDung {
@@ -16,21 +18,33 @@ interface NoiDung {
   h: number;
 }
 
-/** Cột chữ: gửi đến, lời chúc, người gửi */
+/**
+ * Cột chữ: gửi đến, lời chúc, người gửi. Vừa chiều cao thì giữ nguyên cỡ chữ;
+ * tràn thì giảm cỡ; vẫn tràn ở cỡ nhỏ nhất thì thu cả cột, nên không bao giờ lòi khỏi thiệp.
+ */
 export function veLoiChuc(s: State, bo: BoVe, o: Khoi): NoiDung {
   const w = o.w ?? 440;
+  const caoToiDa = o.caoToiDa ?? 306;
+  const phan = ([[s.to, 27], [s.msg, 25], [s.from, 27]] as const).filter(([chu]) => chu.trim());
+  if (!phan.length) return { svg: `<rect width="${w}" height="40" fill="transparent"/>`, w, h: 40 };
+
+  const yeuCau = (muc: number): YeuCauChu[] => phan.map(([chu, co]) => ({ chu, font: s.font, co: co * muc, mau: s.ink, rong: w, canh: s.al }));
+  const tongCao = (muc: number) => yeuCau(muc).reduce((a, y) => a + bo.doChu(y).h + KHE, 0);
+  const muc = MUC_THU.find((m) => tongCao(m) <= caoToiDa) ?? MUC_THU[MUC_THU.length - 1];
+
   let y = 0;
-  const anh = ([[s.to, 27], [s.msg, 25], [s.from, 27]] as const)
-    .filter(([chu]) => chu.trim())
-    .map(([chu, co]) => {
-      const q = bo.chu({ chu, font: s.font, co, mau: s.ink, rong: w, canh: s.al });
+  const anh = yeuCau(muc)
+    .map((yc) => {
+      const q = bo.chu(yc);
       const r = `<image href="${q.u}" y="${y}" width="${q.w}" height="${q.h}"/>`;
       y += q.h + KHE;
       return r;
     })
     .join('');
-  const h = y || 40;
-  return { svg: `<rect width="${w}" height="${h}" fill="transparent"/>${anh}`, w, h };
+  const nen = `<rect width="${w}" height="${y}" fill="transparent"/>`;
+  if (y <= caoToiDa) return { svg: nen + anh, w, h: y };
+  const t = caoToiDa / y;
+  return { svg: `<g transform="translate(${(w * (1 - t)) / 2} 0) scale(${t})">${nen}${anh}</g>`, w, h: caoToiDa };
 }
 
 function noiDungKhoi(s: State, bo: BoVe, o: Khoi): NoiDung {
