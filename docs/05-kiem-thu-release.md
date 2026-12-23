@@ -3,14 +3,16 @@
 ## Tự động
 `npm run build && npm test && npm run e2e`. Máy không tải được trình duyệt của Playwright thì đặt `CHROMIUM_PATH` trỏ tới Chromium có sẵn.
 
-## Tình trạng khi bàn giao
+## Tình trạng ngày 23/12/2026
 
-| Đã kiểm tra | Chưa kiểm tra |
+| Đã kiểm tra (Chrome trên macOS, camera giả lập) | Chưa kiểm tra |
 |---|---|
-| Prototype: 5 test luồng chính, mỗi test ở 2 cỡ màn hình, trên Chromium với camera giả lập | iPhone, Android, laptop thật |
-| Ảnh xuất đúng 1500x2100 | Safari, Edge |
-| Ba lỗi L1-L3 tái hiện được | Font thật trên ảnh xuất (môi trường dựng demo chặn Google Fonts) |
-| | `vercel.json` trên Vercel thật |
+| `npm run build`, unit test, test trình duyệt ở cỡ laptop và Pixel 7 giả lập | iPhone, Android, laptop sẽ dùng với camera thật |
+| SVG cả 4 bước khớp prototype | Safari, Edge, Firefox |
+| Ảnh xuất 1500x2100, đủ lớp, 4 font đúng dấu tiếng Việt | Lưu ảnh và chia sẻ trên iOS |
+| Không request ra ngoài, không lỗi CSP với header của `vercel.json` ở bản preview trên máy | `vercel.json` trên Vercel thật |
+| Mất mạng sau khi tải xong vẫn lưu được | Gõ Telex/VNI bằng bộ gõ thật |
+| Lần tải đầu khoảng 950 KB | Lighthouse |
 
 ## Thử tay trên máy thật
 
@@ -27,7 +29,7 @@
 | Làm thiệp thứ hai, không còn dữ liệu người trước | | | |
 
 ## Deploy lên Vercel
-1. Tạo repo GitHub **riêng tư**, đẩy code lên.
+1. Repo: github.com/TrNguyenMQuan/christmas_with_u, đang công khai (chủ dự án chọn ngày 23/12/2026). Vì vậy tuyệt đối không commit ảnh, tên hay lời nhắn thật.
 2. Trên Vercel, import repo. `vercel.json` đã khai báo framework, lệnh build và thư mục `dist`.
 3. Mỗi nhánh có link preview, nhánh chính là production.
 4. Hoặc dùng CLI: `npx vercel` cho preview, `npx vercel --prod` cho production.

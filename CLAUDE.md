@@ -4,14 +4,14 @@ Web tĩnh làm thiệp Giáng Sinh, 4 bước: gõ tên thành bó hoa, chụp p
 
 ## Trạng thái
 - `prototype/` là bản demo đã được duyệt, là **chuẩn về hành vi và hình ảnh**. Không sửa thư mục này.
-- App thật (`index.html`, `src/`, `tsconfig.json`) **chưa có**, dựng theo `docs/04-ke-hoach.md`, bắt đầu từ M1. `npm run dev`, `build`, `e2e` chỉ chạy được sau M1.
+- App thật ở `index.html` và `src/`: M1, M2 xong; M3, M4 xong phần code. Chưa thử máy thật, chưa deploy. Xem `docs/04-ke-hoach.md`.
 
 ## Lệnh
-- `npm install`, `npx playwright install chromium`
-- `npm run proto`: mở prototype ở cổng 5173
-- `npm run e2e:proto`: test trên prototype (phải xanh ngay từ đầu)
-- `npm run dev`, `npm run build`, `npm run e2e`: app thật
+- `npm install`
+- `npm run dev` (cổng 5174), `npm run build`, `npm run preview` (cổng 4173)
 - `npm test`: unit test
+- `npm run e2e`: test trình duyệt trên app. Máy không có Chromium của Playwright thì đặt `CHROMIUM_PATH` trỏ tới Chrome
+- `npm run proto`, `npm run e2e:proto`: prototype (cổng 5173)
 
 ## Tài liệu, đọc khi cần
 - `docs/01-yeu-cau.md`: phạm vi, tiêu chí nghiệm thu (mã R)

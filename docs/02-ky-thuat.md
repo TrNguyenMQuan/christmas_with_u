@@ -3,28 +3,34 @@
 ## Lựa chọn
 **Vite + TypeScript, không framework.** Phần lõi là các hàm dựng chuỗi SVG, trạng thái là một object. Chuyển sang React lúc này tăng rủi ro mà không thêm giá trị cho người dùng. Không có dependency lúc chạy.
 
-## Cấu trúc đề xuất
+## Cấu trúc
 
 ```
-index.html
+index.html              toàn bộ khung HTML, các id mà test dùng
 src/
-  main.ts              khởi động, tải tài nguyên
-  state.ts             kiểu State, mặc định, hoàn tác, lưu nháp
-  assets.ts            tải webp, blob URL, base64 cho lúc xuất, nhuộm màu
-  ve/chu.ts            vẽ chữ qua canvas
-  ve/bo-hoa.ts         tên -> nhánh hoa
-  ve/khung.ts          5 khung
-  ve/photobooth.ts     ảnh + khung + sticker
-  ve/thiep.ts          ghép thiệp
-  tuong-tac.ts         kéo, chụm hai ngón, bàn phím
-  camera.ts            mở, chụp, cắt, màu ảnh, tắt
-  xuat.ts              SVG -> PNG, tải hoặc chia sẻ
-  ui/                  4 bước, bàn phím hoa, thanh công cụ
-  styles.css
-tests/unit/
+  main.ts               khởi động, nối các phần với nhau
+  ung-dung.ts           trạng thái đang chạy và sự kiện (ve, dongBo, doiBuoc, lamMoi, coHinh)
+  cac-buoc.ts           mỗi bước hiện gì trên sân khấu
+  state.ts              kiểu State, mặc định, hoàn tác, đọc nháp an toàn
+  luu-nhap.ts           IndexedDB
+  assets.ts             tải webp, nhuộm màu, nhúng base64 khi xuất
+  anh.ts                thu nhỏ, cắt, chỉnh màu
+  camera.ts             mở, đóng, thông báo lỗi
+  tuong-tac.ts          kéo, chụm hai ngón, bàn phím
+  thao-tac.ts           lệnh của thanh công cụ
+  xuat.ts               SVG -> PNG, tải hoặc chia sẻ
+  trinh-duyet.ts        nhận biết trình duyệt trong app chat
+  du-lieu/              khung, sticker, bố cục, màu, lời mẫu: chỉ dữ liệu
+  ve/                   hàm dựng SVG thuần
+  ui/                   mỗi bước một file, cùng các mảnh dùng chung
+  styles/
+tests/unit/             chạy trên Node
+tests/e2e/              luong-chinh: hợp đồng với prototype; app: tính năng riêng của app
 ```
 
-Các file trong `src/ve/` là hàm thuần: nhận state, trả chuỗi SVG, không đụng DOM của trang.
+Các hàm trong `src/ve/` nhận state và một `BoVe` (nguồn ảnh, vẽ chữ), trả chuỗi SVG, không đụng DOM của trang. Trên trình duyệt `BoVe` dùng kho ảnh và canvas; trong test dùng bản giả.
+
+Giao diện không gọi lẫn nhau: phần nào đổi trạng thái thì gọi `UngDung`, các phần khác nghe sự kiện rồi tự cập nhật.
 
 ## Trạng thái
 Tên trường giữ như prototype để dễ đối chiếu.
@@ -64,7 +70,7 @@ Chữ được vẽ lên canvas ở 3x, thành PNG rồi nhúng vào SVG bằng 
 1. Dựng thiệp ở trạng thái không chọn món nào.
 2. Đổi mọi `blob:` URL thành `data:`, vì ảnh SVG không tải được tài nguyên ngoài.
 3. Tạo Blob SVG, nạp vào `Image`, `decode()`, vẽ lên canvas 1500x2100, `toBlob('image/png')`.
-4. Tải bằng `<a download>`. Trên điện thoại ưu tiên `navigator.share({files})` nếu `canShare` cho phép. Luôn hiện ảnh trên trang để nhấn giữ lưu.
+4. Tải bằng `<a download>` và hiện ảnh trên trang để nhấn giữ lưu. Màn hình cảm ứng có thêm nút "Chia sẻ" (`navigator.share({files})`). Nút riêng, vì Safari iOS chỉ cho chia sẻ ngay sau một cú chạm, mà tạo ảnh thì mất thời gian.
 
 SVG phải là XML hợp lệ: thuộc tính luôn có giá trị, thẻ luôn đóng. Trình duyệt hiển thị trên trang vẫn bỏ qua lỗi này nhưng bước xuất sẽ hỏng.
 
@@ -75,7 +81,7 @@ SVG phải là XML hợp lệ: thuộc tính luôn có giá trị, thẻ luôn �
 - Tắt track khi đủ ảnh, đổi bước, `visibilitychange` sang ẩn.
 
 ## Lưu nháp
-IndexedDB, lưu trễ 500ms: state và `raw` dạng JPEG blob. Chỉ nằm trên máy. "Làm thiệp cho người tiếp theo" phải xóa nháp. Có số phiên bản; nháp không đọc được thì bỏ qua.
+IndexedDB trên máy. Chữ và vị trí lưu trễ 500ms. Ảnh `raw` ghi ngay khi đổi, dạng data URL JPEG nén đồng bộ: `toBlob` đợi trình duyệt rảnh, có khi vài giây, tải lại ngay sau khi chụp là mất; Safari cũng đôi khi không ghi được Blob vào IndexedDB. "Làm thiệp cho người tiếp theo" xóa nháp. Có số phiên bản; nháp không đọc được thì bỏ qua, lựa chọn không còn tồn tại thì lấy mặc định (`khoiPhuc` trong `state.ts`).
 
 ## Bẫy cần nhớ
 
@@ -89,4 +95,11 @@ IndexedDB, lưu trễ 500ms: state và `raw` dạng JPEG blob. Chỉ nằm trên
 | Ảnh lớn làm điện thoại hết bộ nhớ | Thu nhỏ ngay khi nhận, giải phóng object URL |
 
 ## Khác prototype
-Prototype nhúng ảnh bằng base64 trong `chu.js`, `banh.js` và có đoạn `window.claude` cho môi trường demo. App thật tải file webp từ `public/`, tự chứa font và bỏ toàn bộ phần `window.claude`.
+Ảnh tải từ `public/`, font tự chứa (`public/fonts`), không còn `window.claude`. SVG từng bước khớp prototype, trừ các điểm sau:
+
+- Sửa L1, L2, L3 (xem `04-ke-hoach.md`). Lời chúc chỉ thu nhỏ khi tràn, mỗi bố cục gợi ý có chiều cao tối đa riêng (`du-lieu/bo-cuc.ts`).
+- Tên dưới bó hoa và chữ dưới ảnh quá dài thì thu nhỏ cho vừa một dòng.
+- Hoàn tác chỉ ghi khi có thay đổi thật, và gồm cả màu ảnh, font, màu chữ, canh lề, bố cục gợi ý. Kéo bằng bàn phím cũng hoàn tác được.
+- Chọn món bằng bàn phím: Enter hoặc Space, Shift để đi ngược, Esc để bỏ chọn.
+- Chạm quá 4px mới tính là kéo. Chỉ bước 2 và 4 chặn cuộn trang trên sân khấu.
+- Biểu tượng "Nơ" trong lưới sticker hiện đúng màu đỏ.

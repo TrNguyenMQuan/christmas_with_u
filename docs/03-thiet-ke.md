@@ -18,6 +18,8 @@ Giấy sáng: bó hoa tự có tấm nền đen bo góc, vì hoa trắng sẽ ch
 ## Chữ
 Giao diện: Baloo 2 (tiêu đề), Be Vietnam Pro (nội dung). Trên thiệp: Dancing Script, Patrick Hand, Lora, Pacifico. Cả sáu lấy từ Google Fonts; khi tự chứa, tải bản có bộ ký tự `vietnamese` và kèm file giấy phép của từng font.
 
+Font nằm ở `public/fonts` (woff2, hai bộ chữ `latin` và `vietnamese`), kèm `OFL-*.txt`; cả sáu dùng giấy phép SIL Open Font License 1.1. Tải lại hoặc đổi font: `node tools/tai_font.mjs`.
+
 **Lưu ý:** ảnh trong `anh-tham-chieu/` chụp ở môi trường chặn Google Fonts nên chữ hiện bằng font dự phòng. So bố cục và màu theo ảnh, so kiểu chữ bằng cách mở prototype.
 
 ## 26 loài hoa
@@ -65,4 +67,6 @@ Tên biến thể bánh: `maca-pink`, `donut-choco`, `ball-red`... Danh sách m�
 ## Nguồn tài nguyên
 - Hoa sáp màu: tự vẽ bằng `tools/ve_hoa_sap.py`. Ý tưởng "mỗi chữ một loài hoa" và phong cách tham khảo từ một filter TikTok, không dùng hình của filter.
 - Bánh, sticker 3D: tự dựng bằng `tools/dung_banh_3d.py`.
+- Ảnh xem trước link `og.png`, `favicon.svg`, `apple-touch-icon.png`: tự vẽ từ tài nguyên trên (`tools/tao_anh_xem_truoc.mjs`), không có người thật.
+- Font: Baloo 2, Be Vietnam Pro, Dancing Script, Lora, Pacifico, Patrick Hand từ Google Fonts, giấy phép OFL trong `public/fonts`.
 - Không dùng tên filter, logo hay hình của bên khác trong sản phẩm.
