@@ -1,10 +1,12 @@
-/** Khởi động: tải hoa, gắn giao diện. Bánh và sticker tải sau để màn đầu hiện nhanh. */
+/** Khởi động: tải hoa, đọc nháp, gắn giao diện. Bánh và sticker tải sau để màn đầu hiện nhanh. */
 import './styles/fonts.css';
 import './styles/main.css';
+import { catLaiAnh, docAnh } from './anh';
 import { KHOA_HOA, KHOA_TRANG_TRI, KhoAnh } from './assets';
 import { Camera } from './camera';
 import { FONT_GIAO_DIEN, KIEU_CHU } from './du-lieu/tuy-chon';
-import { trangThaiMoi } from './state';
+import { docNhap, NguoiLuu, type Nhap } from './luu-nhap';
+import { khoiPhuc, trangThaiMoi } from './state';
 import { ganBuocBoHoa } from './ui/buoc-bo-hoa';
 import { ganBuocChupAnh } from './ui/buoc-chup-anh';
 import { ganBuocLoiChuc } from './ui/buoc-loi-chuc';
@@ -39,12 +41,23 @@ async function khoiDong(): Promise<void> {
     ma: () => `c${++soMa}`,
   };
 
+  const nhapDoc = docNhap();
   const font = taiFont();
   await choTai(() => kho.tai(KHOA_HOA));
   // Font chậm thì vẽ trước bằng font dự phòng, có font sẽ vẽ lại
   await Promise.race([font, new Promise((ok) => setTimeout(ok, 2500))]);
 
-  const s = trangThaiMoi();
+  const nhap: Nhap | null = await nhapDoc;
+  const s = nhap ? khoiPhuc(nhap.s) : trangThaiMoi();
+  if (nhap?.anh.length) {
+    try {
+      s.raw = await Promise.all(nhap.anh.map(docAnh));
+      catLaiAnh(s);
+    } catch {
+      s.raw = [];
+      s.ph = [];
+    }
+  }
 
   const vid = $<HTMLVideoElement>('vid');
   const camera: Camera = new Camera(
@@ -80,10 +93,17 @@ async function khoiDong(): Promise<void> {
   ganBuocLoiChuc(app);
   ganBuocTamThiep(app, () => Promise.all([taiTrangTri(), font]));
 
+  const luu = new NguoiLuu(() => ({ s: app.s, buoc: app.buoc, phienBanAnh: app.phienBanAnh }));
   app.phat('dongBo');
-  app.chuyenBuoc(0);
+  app.chuyenBuoc(nhap?.buoc ?? 0);
 
-  app.khi('lamMoi', () => veChu.xoaNho());
+  // Đăng ký sau lần vẽ đầu, để mở trang không tự ghi đè gì
+  app.khi('ve', () => luu.henLuu());
+  app.khi('lamMoi', () => {
+    luu.xoa();
+    veChu.xoaNho();
+  });
+  addEventListener('pagehide', () => luu.luuNgay());
 
   font.then(() => {
     veChu.xoaNho();
