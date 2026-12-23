@@ -67,11 +67,13 @@ Nếu đang mở `npm run preview` thì tắt trước khi chạy `npm run e2e`,
 
 Cấu trúc đầy đủ: `docs/02-ky-thuat.md`.
 
+Trang tự lưu nháp trên máy, nên **sau khi sửa lời mẫu hay giá trị mặc định, bạn sẽ chưa thấy thay đổi**: bấm "Làm thiệp cho người tiếp theo" (hai lần) ở bước 4, hoặc xóa dữ liệu trang web trong trình duyệt.
+
 ## Deploy lên Vercel
 
 Import repo này trên vercel.com, không cần biến môi trường; `vercel.json` đã khai báo đủ.
 
-**Lưu ý:** nhánh `main` là production. Vừa import là bản trên `main` lên production ngay, nên hãy đi hết checklist trong `docs/05-kiem-thu-release.md` trên link đó trước khi gửi cho người khác. Muốn chỉ có bản preview thì đẩy một nhánh khác `main`.
+**Lưu ý:** nhánh `main` là production, chỉ import sau khi app đã được gộp vào `main`. Vừa import là bản trên `main` lên production ngay, nên hãy đi hết checklist trong `docs/05-kiem-thu-release.md` trên link đó trước khi gửi cho người khác. Muốn chỉ có bản preview thì đẩy một nhánh khác `main`.
 
 ## Tài liệu
 
