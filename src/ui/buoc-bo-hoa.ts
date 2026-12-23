@@ -7,7 +7,12 @@ import { cacChu, chuCoHoa } from '../ve/bo-hoa';
 import { nhomNut, oMau } from './chon';
 import { $, datGiaTri, nutBam } from './dom';
 
-const luuYTen = (_ten: string) => '';
+export function luuYTen(ten: string): string {
+  const thua = cacChu(ten).length - TOI_DA_NHANH;
+  if (thua > 0) return `Bó hoa tối đa ${TOI_DA_NHANH} nhánh: ${thua} chữ cuối không có hoa (tên dưới bó hoa vẫn đủ).`;
+  if (ten.length >= TOI_DA_TEN) return `Ô tên tối đa ${TOI_DA_TEN} ký tự, tính cả dấu cách và ký hiệu.`;
+  return '';
+}
 
 export function ganBuocBoHoa(app: UngDung): void {
   const o = $<HTMLInputElement>('ten');
