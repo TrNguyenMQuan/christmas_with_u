@@ -74,6 +74,8 @@ export class UngDung {
   hoanTac(): void {
     if (!this.lichSu.lui(this.s)) return;
     this.chon = -1;
+    // Ảnh đã cắt không nằm trong lịch sử: tính lại từ ảnh gốc theo bố cục vừa khôi phục
+    catLaiAnh(this.s);
     this.phat('dongBo');
     this.ve();
   }
