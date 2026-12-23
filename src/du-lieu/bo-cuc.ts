@@ -34,14 +34,14 @@ interface GoiY {
   ten: string;
   anh: ViTri;
   hoa: ViTri;
-  /** w: bề rộng cột chữ; caoToiDa: cao hơn mức này thì chữ tự thu nhỏ */
+  /** w: bề rộng cột chữ; caoToiDa: cao hơn mức này thì chữ tự thu nhỏ. Giữ y + caoToiDa / 2 <= 790, nằm trong viền trong (794) */
   loi: ViTri & { w: number; caoToiDa: number };
 }
 
 export const GOI_Y = {
-  a: { ten: 'Ảnh lớn', anh: { x: 208, y: 262, s: 0.84, r: -3 }, hoa: { x: 438, y: 400, s: 0.63, r: 4 }, loi: { x: 300, y: 662, s: 1, r: 0, w: 440, caoToiDa: 306 } },
-  b: { ten: 'Hoa ở giữa', anh: { x: 180, y: 620, s: 0.68, r: -4 }, hoa: { x: 300, y: 255, s: 0.88, r: 0 }, loi: { x: 430, y: 620, s: 1, r: 0, w: 240, caoToiDa: 390 } },
-  c: { ten: 'Cân đôi', anh: { x: 182, y: 268, s: 0.66, r: -2 }, hoa: { x: 432, y: 268, s: 0.63, r: 2 }, loi: { x: 300, y: 630, s: 1, r: 0, w: 440, caoToiDa: 340 } },
+  a: { ten: 'Ảnh lớn', anh: { x: 208, y: 262, s: 0.84, r: -3 }, hoa: { x: 438, y: 400, s: 0.63, r: 4 }, loi: { x: 300, y: 662, s: 1, r: 0, w: 440, caoToiDa: 256 } },
+  b: { ten: 'Hoa ở giữa', anh: { x: 180, y: 620, s: 0.68, r: -4 }, hoa: { x: 300, y: 255, s: 0.88, r: 0 }, loi: { x: 430, y: 620, s: 1, r: 0, w: 240, caoToiDa: 340 } },
+  c: { ten: 'Cân đôi', anh: { x: 182, y: 268, s: 0.66, r: -2 }, hoa: { x: 432, y: 268, s: 0.63, r: 2 }, loi: { x: 300, y: 630, s: 1, r: 0, w: 440, caoToiDa: 320 } },
 } as const satisfies Record<string, GoiY>;
 
 export type MaGoiY = keyof typeof GOI_Y;

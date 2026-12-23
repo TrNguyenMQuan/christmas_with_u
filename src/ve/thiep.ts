@@ -24,7 +24,7 @@ interface NoiDung {
  */
 export function veLoiChuc(s: State, bo: BoVe, o: Khoi): NoiDung {
   const w = o.w ?? 440;
-  const caoToiDa = o.caoToiDa ?? 306;
+  const caoToiDa = o.caoToiDa ?? 256;
   const phan = ([[s.to, 27], [s.msg, 25], [s.from, 27]] as const).filter(([chu]) => chu.trim());
   if (!phan.length) return { svg: `<rect width="${w}" height="40" fill="transparent"/>`, w, h: 40 };
 
