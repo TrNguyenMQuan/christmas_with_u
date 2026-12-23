@@ -142,6 +142,95 @@ test('ảnh xuất có đủ lớp: giấy, khung, ảnh chọn vào, hoa và ch
   expect(coHoa.filter(([r, g, b]) => r + g + b > 150).length).toBeGreaterThan(3);
 });
 
+test('tên quá 20 chữ hoặc 30 ký tự được báo rõ', async ({ page }) => {
+  await moTrang(page);
+  await page.fill('#ten', 'abcdefghijklmnopqrstuvwxy');
+  await expect(page.locator(HOA)).toHaveCount(20);
+  await expect(page.locator('#ten-luu-y')).toContainText('5 chữ cuối không có hoa');
+  await page.fill('#ten', '');
+  await page.locator('#ten').pressSequentially('A B C D E F G H I J K L M N O P Q');
+  await expect(page.locator('#ten')).toHaveValue('A B C D E F G H I J K L M N O ');
+  await expect(page.locator('#ten-luu-y')).toContainText('30 ký tự');
+  await page.fill('#ten', 'Lan');
+  await expect(page.locator('#ten-luu-y')).toBeEmpty();
+});
+
+test('bàn phím hoa dừng ở 20 nhánh', async ({ page }) => {
+  await moTrang(page);
+  await page.fill('#ten', 'abcdefghijklmnopqrst');
+  await page.click('#kb [data-k=A]');
+  await expect(page.locator('#ten')).toHaveValue('abcdefghijklmnopqrst');
+  await expect(page.locator('#ten-luu-y')).toContainText('đủ 20 nhánh');
+});
+
+test('tải lại trang giữ nguyên ảnh, lời chúc và bước đang làm', async ({ page }) => {
+  await moTrang(page);
+  await page.click(buoc(2));
+  await page.click('#lay button:nth-child(2)');
+  const mau = ['#ff0000', '#00ff00', '#0000ff', '#ffff00'];
+  await page.setInputFiles('#file', await Promise.all(mau.map((m, i) => anhThu(page, m, `${i}.png`))));
+  await expect(page.locator(ANH)).toHaveCount(4);
+  await page.click(buoc(3));
+  await page.fill('#msg', 'còn nguyên nhé');
+  await page.click(buoc(4));
+  await page.waitForTimeout(1000);
+  await page.reload();
+
+  await expect(page.locator(buoc(4))).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(ANH_TREN_THIEP)).toHaveCount(4);
+  await expect(page.locator('#msg')).toHaveValue('còn nguyên nhé');
+  // Ảnh gốc được giữ: đổi bố cục vẫn đủ
+  await page.click(buoc(2));
+  await page.click('#lay button:nth-child(3)');
+  await expect(page.locator(ANH)).toHaveCount(3);
+});
+
+test('làm thiệp cho người tiếp theo xóa sạch, kể cả sau khi tải lại', async ({ page }) => {
+  await moTrang(page);
+  await page.fill('#ten', 'Người Trước');
+  await page.click(buoc(2));
+  await page.setInputFiles('#file', await anhThu(page, '#ff0000'));
+  await expect(page.locator(ANH)).toHaveCount(1);
+  await page.click(buoc(3));
+  await page.fill('#msg', 'bí mật');
+  await page.click(buoc(4));
+  await luuThiep(page);
+  await expect(page.locator('#out')).toBeVisible();
+
+  await page.click('#again');
+  await expect(page.locator('#again')).toContainText('Chạm lần nữa');
+  await page.click('#again');
+
+  const kiemTra = async () => {
+    await expect(page.locator(buoc(1))).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#ten')).toHaveValue('');
+    await expect(page.locator('#msg')).not.toHaveValue('bí mật');
+    await expect(page.locator('#out')).not.toHaveAttribute('src', /./);
+    await page.click(buoc(2));
+    await expect(page.locator(ANH)).toHaveCount(0);
+    await page.click(buoc(1));
+  };
+  await kiemTra();
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(page.locator('#kb button').first()).toBeVisible();
+  await kiemTra();
+
+  const trongKho = await page.evaluate(
+    () =>
+      new Promise<string>((ok) => {
+        const mo = indexedDB.open('thiep-nhap');
+        mo.onsuccess = () => {
+          const y = mo.result.transaction('nhap').objectStore('nhap').getAll();
+          y.onsuccess = () => ok(JSON.stringify(y.result));
+        };
+      }),
+  );
+  expect(trongKho).not.toContain('bí mật');
+  expect(trongKho).not.toContain('Người Trước');
+  expect(trongKho).not.toContain('data:image');
+});
+
 test('chạm không tạo bước hoàn tác; kéo thì hoàn tác được', async ({ page }) => {
   await moTrang(page);
   await page.click(buoc(4));
@@ -196,6 +285,25 @@ test('giấy sáng làm chữ tự đổi màu; hoàn tác trả lại cả hai'
   await page.click('[data-a=undo]');
   await expect(page.locator('#ink [data-v="#fff3dc"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#cp [data-v="#141017"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('lời chúc dài: tối đa 10 dòng và không tràn khỏi thiệp ở cả 3 bố cục', async ({ page }) => {
+  await moTrang(page);
+  await page.click(buoc(3));
+  await page.fill('#msg', '');
+  await page.locator('#msg').focus();
+  for (let i = 0; i < 15; i++) await page.keyboard.press('Enter');
+  expect((await page.inputValue('#msg')).split('\n')).toHaveLength(10);
+  await page.fill('#msg', 'Chúc mừng Giáng Sinh\n'.repeat(12));
+  expect((await page.inputValue('#msg')).split('\n').length).toBeLessThanOrEqual(10);
+  await page.click(buoc(4));
+  for (const n of [1, 2, 3]) {
+    await page.click(`#pre button:nth-child(${n})`);
+    const chu = (await page.locator('#sv [data-i="2"]').boundingBox())!;
+    const thiep = (await page.locator('#sv').boundingBox())!;
+    expect(chu.y).toBeGreaterThanOrEqual(thiep.y);
+    expect(chu.y + chu.height).toBeLessThanOrEqual(thiep.y + thiep.height);
+  }
 });
 
 test('chụp dải 3 ảnh rồi camera tự tắt', async ({ page }) => {

@@ -4,7 +4,7 @@ import { KHUNG, type MaKhung } from '../../src/du-lieu/khung';
 import { CAC_MA } from '../../src/du-lieu/trang-tri';
 import { datGoiY, monMoi, trangThaiMoi } from '../../src/state';
 import { vePhotobooth } from '../../src/ve/photobooth';
-import { veThiep } from '../../src/ve/thiep';
+import { veLoiChuc, veThiep } from '../../src/ve/thiep';
 import { bocSvg } from '../../src/xuat';
 import { boGia, loiXml } from './bo-gia';
 
@@ -46,6 +46,38 @@ describe('chữ người dùng nhập', () => {
       expect(yeuCau.map((y) => y.chu)).toContain(xau);
     }
     expect(loiXml(bocSvg(svg))).toBeNull();
+  });
+});
+
+describe('cột lời chúc', () => {
+  const khoi = () => trangThaiMoi().bl[2];
+
+  it('vừa chiều cao thì giữ nguyên cỡ chữ', () => {
+    const { bo, yeuCau } = boGia();
+    veLoiChuc(trangThaiMoi(), bo, khoi());
+    expect(yeuCau.map((y) => y.co)).toEqual([27, 25, 27]);
+  });
+  it('hơi dài thì giảm cỡ chữ, giữ bề rộng', () => {
+    const s = trangThaiMoi();
+    s.msg = 'chúc mừng '.repeat(22);
+    const { bo, yeuCau } = boGia();
+    s.bl[2].w = 240;
+    const r = veLoiChuc(s, bo, s.bl[2]);
+    expect(yeuCau[1].co).toBeLessThan(25);
+    expect(r.h).toBeLessThanOrEqual(s.bl[2].caoToiDa!);
+    expect(r.w).toBe(240);
+  });
+  it('quá dài thì thu cả cột, không bao giờ vượt chiều cao', () => {
+    const s = trangThaiMoi();
+    s.msg = 'x\n'.repeat(100);
+    const r = veLoiChuc(s, boGia().bo, s.bl[2]);
+    expect(r.h).toBeLessThanOrEqual(s.bl[2].caoToiDa!);
+    expect(r.svg).toContain('scale(');
+  });
+  it('để trống cả ba ô vẫn còn vùng chạm được', () => {
+    const s = trangThaiMoi();
+    s.to = s.msg = s.from = '  ';
+    expect(veLoiChuc(s, boGia().bo, khoi()).h).toBe(40);
   });
 });
 
