@@ -1,0 +1,105 @@
+:root {
+  color-scheme: light;
+  --pine: #1c4b3b;
+  --deep: #12362a;
+  --paper: #fff;
+  --ink: #22302a;
+  --soft: #5b6a63;
+  --line: #d5ddd8;
+  --red: #c4243b;
+}
+
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--pine); color: var(--ink); font: 16px/1.5 "Be Vietnam Pro", system-ui, sans-serif; overflow-x: clip }
+h1, h2 { font-family: "Baloo 2", "Be Vietnam Pro", sans-serif; line-height: 1.1; margin: 0 }
+button, input, textarea { font: inherit; color: inherit }
+button { min-height: 44px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 6px 14px; cursor: pointer }
+button:hover { border-color: var(--pine) }
+button[aria-pressed=true] { background: #dcefe5; border-color: var(--pine); font-weight: 600 }
+button:disabled { opacity: .55; cursor: default }
+:focus-visible { outline: 3px solid #f2b33d; outline-offset: 2px }
+.pri { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600 }
+[hidden] { display: none !important }
+.an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+/* Đầu trang và 4 bước */
+header { color: #fff; padding: 16px max(4vw, 16px) 12px; display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; max-width: 1240px; margin: auto }
+h1 { font-size: 30px }
+#tabs { display: flex; gap: 6px; flex: 1 1 320px }
+#tabs button { flex: 1; padding: 6px 4px; background: var(--deep); border-color: transparent; color: #fff; font-size: 15px }
+#tabs button[aria-pressed=true] { background: #fff; color: var(--pine) }
+
+main { max-width: 1240px; margin: auto; padding: 0 max(4vw, 16px) 24px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start }
+
+/* Sân khấu */
+#left { position: sticky; top: 12px }
+#stage { position: relative; margin: auto; width: min(100%, var(--mw, 520px)); aspect-ratio: var(--ar, 5/6); background: radial-gradient(circle at 50% 38%, #fdf3f0, #efd3cd); border-radius: 14px; overflow: hidden }
+#stage svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block }
+#stage svg [data-i] { cursor: grab }
+#stage.dem { background: #0e0a10 }
+#vid { position: absolute; object-fit: cover; background: #222 }
+#cnt { position: absolute; inset: 0; display: grid; place-items: center; font: 700 120px "Baloo 2", sans-serif; color: #fff; pointer-events: none; -webkit-text-stroke: 3px var(--red) }
+#tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 10px }
+#tools button { padding: 4px 11px; font-size: 14px }
+#tip { color: #e4f1ea; text-align: center; font-size: 14px; margin: 8px 0 0 }
+
+/* Phong bì "Xem như người nhận" */
+#env { position: absolute; inset: 0; background: #8f1f31; display: grid; place-items: center; z-index: 3; border: 0; border-radius: 0; padding: 0; width: 100%; height: 100%; transition: transform .9s ease-in, opacity .9s }
+#env.go { transform: translateY(-105%); opacity: .6 }
+#env svg { position: static; touch-action: auto; pointer-events: none }
+
+/* Bảng điều khiển */
+#panel { background: #fff; border-radius: 14px; padding: 18px }
+#panel h2 { font-size: 25px; margin-bottom: 6px }
+#panel h3 { font-size: 16px; font-weight: 600; margin: 16px 0 6px }
+#panel p { margin: 0 0 8px; color: var(--soft); font-size: 15px }
+.row { display: flex; flex-wrap: wrap; gap: 8px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px }
+.grid button { padding: 4px; font-size: 13px; line-height: 1.2; display: grid; justify-items: center; gap: 2px }
+.grid svg { width: 60px; height: 60px }
+.sw { width: 44px; height: 44px; border-radius: 50%; padding: 0; border: 3px solid #fff; box-shadow: 0 0 0 1px #aab5af }
+.sw[aria-pressed=true] { border-color: #fff; box-shadow: 0 0 0 3px var(--pine) }
+label { display: block; font-weight: 500; margin-top: 10px; font-size: 15px }
+input, textarea { width: 100%; border: 1px solid #9aa8a1; border-radius: 10px; padding: 10px; font-size: 16px; margin-top: 4px; background: #fff }
+#panel .luu-y { color: #7a4b00; font-size: 14px; margin: 4px 0 0 }
+#panel .luu-y:empty { display: none }
+#nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; border-top: 1px solid var(--line); padding-top: 14px }
+#panel #err { color: #a3142b; font-weight: 500 }
+#out { width: 100%; border-radius: 8px; margin-top: 10px }
+#share { width: 100% }
+
+/* Bàn phím hoa */
+#kb { background: #0e0a10; border-radius: 12px; padding: 8px 5px; margin-top: 12px; display: grid; gap: 5px; user-select: none; -webkit-user-select: none; touch-action: manipulation }
+#kb div { display: flex; gap: 4px; justify-content: center }
+#kb button { position: relative; flex: 0 1 10%; height: 66px; min-height: 0; padding: 0; background: #2a272c; border: 1px solid #3a363d; border-radius: 6px; color: #fff; overflow: hidden }
+#kb button:hover, #kb .on { background: #4a4350; border-color: #8b8292 }
+#kb button:active { background: #5b5363 }
+#kb svg { position: absolute; inset: 2px 0 0; width: 100%; height: 92% }
+#kb b { position: absolute; left: 4px; bottom: 0; font: 400 19px/1.1 "Patrick Hand", "Comic Sans MS", cursive }
+#kb .wide { flex: 0 1 14%; background: #8d8a90; color: #111; font-weight: 600; font-size: 14px }
+#kb .ok { background: #e6e3e8 }
+
+/* Màn chờ và lời nhắc */
+#cho { position: fixed; inset: 0; z-index: 10; background: var(--pine); color: #fff; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center }
+#cho p { margin: 0 }
+.nhac { background: #fff4e2; color: var(--ink); max-width: 1240px; margin: 8px auto 0; padding: 10px 16px; border-radius: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.nhac p { margin: 0; flex: 1 1 260px; font-size: 15px }
+.nhac button { font-size: 14px }
+.khong-js { color: #fff; text-align: center }
+
+.moc { transform-origin: 200px 392px; animation: moc .7s cubic-bezier(.2, 1.3, .4, 1) }
+@keyframes moc { from { transform: scale(.1); opacity: 0 } }
+
+@media (max-width: 760px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 12px }
+  #left { top: 0; z-index: 2; background: var(--pine); margin: 0 -16px; padding: 4px 16px 8px }
+  #tools { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; margin-top: 6px }
+  #tools button { flex: none }
+  #tip { display: none }
+  h1 { font-size: 25px }
+  #tabs button { font-size: 14px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
