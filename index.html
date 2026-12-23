@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thiệp hoa theo tên</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Gõ tên để mọc bó hoa, chụp photobooth, viết lời chúc và tải về tấm thiệp Giáng Sinh. Ảnh và lời chúc không rời khỏi máy bạn.">
+<meta name="theme-color" content="#1c4b3b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tiệm thiệp Giáng Sinh">
+<meta property="og:description" content="Gõ tên thành bó hoa, chụp ảnh, viết lời chúc và tải thiệp về.">
+<meta property="og:image" content="%GOC_TRANG%/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<div id="cho" role="status"><p id="cho-chu">Đang hái hoa…</p><button type="button" id="cho-lai" hidden>Thử lại</button></div>
+<noscript><p class="khong-js">Trang này cần bật JavaScript.</p></noscript>
+
+<div id="nhac" class="nhac" hidden role="status"><p id="nhac-chu"></p><button type="button" id="nhac-chep">Sao chép link</button><button type="button" id="nhac-dong">Đóng</button></div>
+<div id="thieu" class="nhac" hidden role="status"><p>Chưa tải được bánh và sticker. Kiểm tra mạng rồi thử lại.</p><button type="button" id="thieu-lai">Thử lại</button></div>
+
+<header><h1>Tiệm thiệp Giáng Sinh</h1><nav id="tabs" aria-label="Các bước"></nav></header>
+<main>
+  <div id="left">
+    <div id="stage">
+      <video id="vid" playsinline muted hidden></video>
+      <svg id="sv" tabindex="0" role="group" aria-label="Vùng thiết kế. Nhấn Enter để chọn món tiếp theo, phím mũi tên để di chuyển, Esc để bỏ chọn"></svg>
+      <div id="cnt" aria-live="assertive"></div>
+      <button type="button" id="env" hidden aria-label="Mở thiệp"></button>
+    </div>
+    <div id="tools" role="group" aria-label="Chỉnh món đang chọn"></div>
+    <p id="tip"></p>
+    <div id="noi" class="an" aria-live="polite"></div>
+  </div>
+
+  <div id="panel">
+    <section id="s0">
+      <h2>Gõ tên thành bó hoa</h2>
+      <p>Mỗi chữ cái là một loại hoa. NOEL là tên mẫu, hãy xóa và gõ tên của bạn.</p>
+      <label for="ten">Tên (gõ có dấu cũng được, tối đa 20 chữ)</label>
+      <input id="ten" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="ten-luu-y">
+      <p id="ten-luu-y" class="luu-y" aria-live="polite"></p>
+      <div id="kb" role="group" aria-label="Bàn phím hoa"></div>
+      <h3>Nơ buộc</h3><div class="row" id="rib"></div>
+      <h3>Tên dưới bó hoa</h3><div class="row" id="tag"></div>
+      <h3>Làm lại</h3><div class="row"><button type="button" id="clr">Xóa hết</button></div>
+    </section>
+
+    <section id="s1" hidden>
+      <h2>Chụp photobooth</h2>
+      <p>Ảnh chỉ nằm trên máy này, không tải lên đâu cả.</p>
+      <div class="row">
+        <button type="button" id="cam" class="pri">Bật camera</button>
+        <button type="button" id="shot" class="pri" hidden>Chụp (đếm 3 giây)</button>
+        <button type="button" id="flip" hidden>Đổi camera</button>
+        <button type="button" id="up">Chọn ảnh có sẵn</button>
+        <button type="button" id="re">Chụp lại từ đầu</button>
+      </div>
+      <input id="file" type="file" accept="image/*" multiple hidden aria-label="Chọn ảnh">
+      <p id="err" aria-live="polite"></p>
+      <h3>Bố cục ảnh</h3><div class="row" id="lay"></div>
+      <h3>Khung</h3><div class="row" id="th"></div>
+      <h3>Màu khung</h3><div class="row" id="bg"></div>
+      <h3>Màu ảnh</h3><div class="row" id="fil"></div>
+      <h3>Sticker</h3><div class="grid" id="gS"></div>
+      <label for="cap">Dòng chữ dưới ảnh</label><input id="cap" maxlength="28">
+    </section>
+
+    <section id="s2" hidden>
+      <h2>Viết lời chúc</h2>
+      <p>Lời dưới đây là mẫu, hãy viết lại theo ý mình.</p>
+      <label for="to">Gửi đến</label><input id="to" maxlength="30">
+      <label for="msg">Lời chúc</label><textarea id="msg" rows="5" aria-describedby="num"></textarea>
+      <p id="num" aria-live="polite"></p>
+      <label for="from">Người gửi</label><input id="from" maxlength="30">
+      <h3>Kiểu chữ</h3><div class="row" id="font"></div>
+      <h3>Màu chữ</h3><div class="row" id="ink"></div>
+      <h3>Canh chữ</h3><div class="row" id="al"></div>
+    </section>
+
+    <section id="s3" hidden>
+      <h2>Hoàn thiện thiệp</h2>
+      <p>Khung thiệp tự theo khung ảnh. Kéo ảnh, bó hoa và lời chúc đến chỗ bạn thích.</p>
+      <h3>Bố cục gợi ý</h3><div class="row" id="pre"></div>
+      <h3>Khung thiệp</h3><div class="row" id="cth"></div>
+      <h3>Màu giấy thiệp</h3><div class="row" id="cp"></div>
+      <h3>Thêm trang trí</h3><div class="grid" id="gC"></div>
+      <h3>Xong rồi</h3>
+      <div class="row">
+        <button type="button" id="view">Xem như người nhận</button>
+        <button type="button" id="save" class="pri">Lưu thành ảnh</button>
+        <button type="button" id="again">Làm thiệp cho người tiếp theo</button>
+      </div>
+      <p id="say" aria-live="polite"></p>
+      <button type="button" id="share" class="pri" hidden>Chia sẻ hoặc lưu vào thư viện ảnh</button>
+      <img id="out" alt="Thiệp hoàn chỉnh" hidden>
+    </section>
+
+    <div id="nav"><button type="button" id="back">Quay lại</button><button type="button" id="next" class="pri">Tiếp tục</button></div>
+  </div>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
