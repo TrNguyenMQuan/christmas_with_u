@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chinhMau } from '../../src/anh';
 import { KHOA_HOA, KHOA_TRANG_TRI } from '../../src/assets';
+import { GOI_Y } from '../../src/du-lieu/bo-cuc';
 import { KHUNG } from '../../src/du-lieu/khung';
 import { TRANG_TRI } from '../../src/du-lieu/trang-tri';
 import { appChat } from '../../src/trinh-duyet';
@@ -44,5 +45,11 @@ describe('dữ liệu khớp với tài nguyên trong public/', () => {
   it('mọi ảnh được khai đều có tệp, và không có tệp thừa', () => expect([...KHOA_HOA, ...KHOA_TRANG_TRI].sort()).toEqual(co.sort()));
   it('khung chỉ dùng hình trang trí có trong danh mục', () => {
     for (const k of Object.values(KHUNG)) for (const t of k.trangTri) expect(TRANG_TRI).toHaveProperty(t);
+  });
+});
+
+describe('bố cục gợi ý', () => {
+  it.each(Object.entries(GOI_Y))('cột chữ của bố cục %s cao tối đa vẫn nằm trong viền trong (y = 794)', (_, g) => {
+    expect(g.loi.y + (g.loi.caoToiDa * g.loi.s) / 2).toBeLessThanOrEqual(794);
   });
 });

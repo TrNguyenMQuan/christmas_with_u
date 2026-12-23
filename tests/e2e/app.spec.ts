@@ -287,7 +287,7 @@ test('giấy sáng làm chữ tự đổi màu; hoàn tác trả lại cả hai'
   await expect(page.locator('#cp [data-v="#141017"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('lời chúc dài: tối đa 10 dòng và không tràn khỏi thiệp ở cả 3 bố cục', async ({ page }) => {
+test('lời chúc dài: tối đa 10 dòng và nằm trong viền trong của thiệp', async ({ page }) => {
   await moTrang(page);
   await page.click(buoc(3));
   await page.fill('#msg', '');
@@ -296,13 +296,25 @@ test('lời chúc dài: tối đa 10 dòng và không tràn khỏi thiệp ở c
   expect((await page.inputValue('#msg')).split('\n')).toHaveLength(10);
   await page.fill('#msg', 'Chúc mừng Giáng Sinh\n'.repeat(12));
   expect((await page.inputValue('#msg')).split('\n').length).toBeLessThanOrEqual(10);
-  await page.click(buoc(4));
-  for (const n of [1, 2, 3]) {
-    await page.click(`#pre button:nth-child(${n})`);
-    const chu = (await page.locator('#sv [data-i="2"]').boundingBox())!;
-    const thiep = (await page.locator('#sv').boundingBox())!;
-    expect(chu.y).toBeGreaterThanOrEqual(thiep.y);
-    expect(chu.y + chu.height).toBeLessThanOrEqual(thiep.y + thiep.height);
+
+  const kiemTra = async () => {
+    await page.click(buoc(4));
+    for (const n of [1, 2, 3]) {
+      await page.click(`#pre button:nth-child(${n})`);
+      const chu = (await page.locator('#sv [data-i="2"]').boundingBox())!;
+      const thiep = (await page.locator('#sv').boundingBox())!;
+      expect(chu.y).toBeGreaterThanOrEqual(thiep.y);
+      // Viền vàng bên trong ở y = 794 trên thiệp cao 840
+      expect(chu.y + chu.height).toBeLessThanOrEqual(thiep.y + (thiep.height * 794) / 840);
+    }
+  };
+  await kiemTra();
+  await page.click(buoc(3));
+  await page.fill('#msg', 'Chúc bạn một mùa Giáng Sinh thật ấm áp, bình yên và ngập tràn tiếng cười. '.repeat(3));
+  for (const font of ['Dancing Script', 'Patrick Hand', 'Lora', 'Pacifico']) {
+    await page.click(buoc(3));
+    await page.click(`#font [data-v="${font}"]`);
+    await kiemTra();
   }
 });
 
@@ -496,4 +508,38 @@ test('nháp có số bước hỏng vẫn mở được trang', async ({ page })
   await page.reload();
   await expect(page.locator(buoc(1))).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator(HOA)).toHaveCount(3);
+});
+
+test('đổi bố cục hoặc hoàn tác làm đủ ô thì camera tắt', async ({ page }) => {
+  await theoDoiCamera(page);
+  await moTrang(page);
+  await page.click(buoc(2));
+  await page.setInputFiles('#file', await anhThu(page, '#ff0000'));
+  await expect(page.locator(ANH)).toHaveCount(1);
+
+  await page.click('#lay button:nth-child(2)');
+  await page.click('#cam');
+  await expect(page.locator('#shot')).toBeVisible();
+  await page.click('#lay button:nth-child(1)');
+  await expect(page.locator('#cam')).toBeVisible();
+  expect(await cameraConChay(page)).toBe(0);
+
+  await page.click('#lay button:nth-child(2)');
+  await page.click('#cam');
+  await expect(page.locator('#shot')).toBeVisible();
+  await page.click('[data-a=undo]');
+  await expect(page.locator('#cam')).toBeVisible();
+  expect(await cameraConChay(page)).toBe(0);
+});
+
+test('màn chờ chỉ ẩn khi giao diện đã bấm và gõ được', async ({ page }) => {
+  await page.route('**/fonts/**', async (r) => {
+    await new Promise((ok) => setTimeout(ok, 4000));
+    await r.continue();
+  });
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.waitForTimeout(1200);
+  await expect(page.locator('#cho')).toBeVisible();
+  await expect(page.locator('#cho')).toBeHidden({ timeout: 10_000 });
+  expect(await page.locator('#kb button').count()).toBe(28);
 });
